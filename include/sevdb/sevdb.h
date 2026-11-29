@@ -23,7 +23,7 @@ extern "C" {
  * @param result Pointer to a variable where the newly allocated vector will be written.
  * @return sevdb_state (SEVDB_OK on success, SEVDB_ERROR_INVALID_ARGUMENT, or SEVDB_ERROR_OUT_OF_MEMORY).
  */
-sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float *components, sevdb_vector **result);
+sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float components[dimensions], sevdb_vector **result);
 
 /**
  * @brief Safely frees the memory associated with a vector.
@@ -113,7 +113,7 @@ sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id);
  * @param out_results A caller-allocated array of sevdb_similarity_scored_vector (size >= k) that will be populated with the best matches.
  * @return sevdb_state (SEVDB_OK on success, SEVDB_ERROR_INVALID_ARGUMENT, or SEVDB_ERROR_OUT_OF_MEMORY).
  */
-sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_vector* v, int k, int* out_result_count, sevdb_similarity_scored_vector* out_results);
+sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_vector* v, int k, int* out_result_count, sevdb_similarity_scored_vector out_results[k]);
 
 
 // ==========================================

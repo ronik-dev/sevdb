@@ -14,7 +14,7 @@
 //--VECTOR--
 //----------
 
-sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float *components, sevdb_vector** result){
+sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float components[dimensions], sevdb_vector **result){
     if (result == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
     *result = NULL;
     if (dimensions == 0 
@@ -244,7 +244,7 @@ sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id){
 static bool is_max_heap(float a, float b) { return a > b; }
 static bool is_min_heap(float a, float b) { return a < b; }
 
-sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_vector* v, int k, int* out_result_count, sevdb_similarity_scored_vector* out_results){
+sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_vector* v, int k, int* out_result_count, sevdb_similarity_scored_vector out_results[k]){
     if (db == NULL || v == NULL || out_results == NULL || out_result_count == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (k<=0) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (db->count == 0){
