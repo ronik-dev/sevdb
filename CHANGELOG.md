@@ -4,8 +4,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+
+## [0.4.1] - 2026-12-01
 ### Added
 - Added `build-release` and `benchmark-release` Makefile targets to compile with CMake's Release configuration for optimized performance testing.
+
+### Changed
+- Migrated the project to C23.
+- Added the `[[nodiscard]]` attribute to `SEVDB_STATUS` and updated tests accordingly.
+- Removed the unnecessary `<stdbool.h>` include.
 
 ## [0.4.0] - 2026-10-15
 ### Changed

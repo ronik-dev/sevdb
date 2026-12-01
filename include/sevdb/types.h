@@ -38,7 +38,8 @@ typedef struct sevdb_similarity_scored_vector{
  * @enum sevdb_state
  * @brief all failure conditions
  */
-typedef enum{
+
+typedef enum [[nodiscard]] {
     //OK
     SEVDB_OK = 0,
 

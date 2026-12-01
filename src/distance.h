@@ -1,5 +1,4 @@
 #pragma once
-#include <math.h>
 
 /**
  * @brief Calculates the Euclidean (Pythagorean) distance between two vectors.
@@ -26,7 +25,7 @@ float get_euclidean_distance(int dimensions, const float v1[dimensions], const f
  *       The result strictly falls in the interval [-1.0, +1.0], where 1.0 is an 
  *       exact directional match, 0.0 is orthogonal, and -1.0 is diametrically opposed.
  * @warning If either vector is a zero-vector (all components are 0.0), this calculation 
- *          will result in a division by zero, the return value in this case is 0.
+ *          would result in a division by zero, this function safely returns 0.0f in this case.
  * 
  * @param dimensions The number of components in the vectors. Must be > 0.
  * @param v1 Pointer to the first vector's component array.

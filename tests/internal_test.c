@@ -36,7 +36,7 @@ Test(database, should_create_push_and_read) {
 
     float input_components[2] = {4.2f, 5.2f};
     sevdb_vector *v = NULL;
-    sevdb_vector_create(42, 2, input_components, &v);
+    cr_assert_eq(sevdb_vector_create(42, 2, input_components, &v),SEVDB_OK);
     
     cr_assert_eq(sevdb_db_push_vector(db, v), SEVDB_OK);
 
@@ -48,16 +48,16 @@ Test(database, should_create_push_and_read) {
 
 Test(database, should_reject_duplicate_id_on_push) {
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK);
 
     float components1[2] = {1.0f, 2.0f};
     sevdb_vector *v1 = NULL;
-    sevdb_vector_create(42, 2, components1, &v1);
+    cr_assert_eq(sevdb_vector_create(42, 2, components1, &v1), SEVDB_OK);
     cr_assert_eq(sevdb_db_push_vector(db, v1), SEVDB_OK);
 
     float components2[2] = {9.0f, 9.0f};
     sevdb_vector *v2 = NULL;
-    sevdb_vector_create(42, 2, components2, &v2); 
+    cr_assert_eq(sevdb_vector_create(42, 2, components2, &v2), SEVDB_OK); 
     
     cr_assert_eq(sevdb_db_push_vector(db, v2), SEVDB_ERROR_DUPLICATE_ID);
     cr_assert_eq(sevdb_db_get_count(db), 1, "Count should not increase on rejected push");
@@ -68,11 +68,11 @@ Test(database, should_reject_duplicate_id_on_push) {
 
 Test(database, should_create_push_remove_and_read) {
     sevdb_database *db = NULL;
-    sevdb_db_create(42, &db);
+    cr_assert_eq(sevdb_db_create(42, &db), SEVDB_OK);
 
     float input_components[2] = {4.2f, 5.2f};
     sevdb_vector *v = NULL;
-    sevdb_vector_create(42, 2, input_components, &v);
+    cr_assert_eq(sevdb_vector_create(42, 2, input_components, &v), SEVDB_OK);
     
     cr_assert_eq(sevdb_db_push_vector(db, v), SEVDB_OK);
     uint32_t old_number_of_vectors = sevdb_db_get_count(db);
@@ -88,14 +88,14 @@ Test(database, should_create_push_remove_and_read) {
 
 Test(database, should_increase_capacity) {
     sevdb_database *db = NULL;
-    sevdb_db_create(2, &db);
+    cr_assert_eq(sevdb_db_create(2, &db), SEVDB_OK);
 
     cr_assert_not_null(db, "Database allocation failed");
     cr_assert_eq(sevdb_db_get_capacity(db), 2);
 
     float input_components[2] = {4.2f, 5.2f};
     sevdb_vector *v1 = NULL;
-    sevdb_vector_create(42, 2, input_components, &v1);
+    cr_assert_eq(sevdb_vector_create(42, 2, input_components, &v1), SEVDB_OK);
     cr_assert_eq(sevdb_db_push_vector(db, v1), SEVDB_OK);
 
     cr_assert_eq(sevdb_db_increase_capacity(db, 3), SEVDB_OK);
@@ -106,7 +106,7 @@ Test(database, should_increase_capacity) {
 
     float input_components2[2] = {6.2f, 7.2f};
     sevdb_vector *v2 = NULL;
-    sevdb_vector_create(43, 2, input_components2, &v2);
+    cr_assert_eq( sevdb_vector_create(43, 2, input_components2, &v2), SEVDB_OK);
     cr_assert_eq(sevdb_db_push_vector(db, v2), SEVDB_OK);
 
     cr_assert_eq(sevdb_db_get_count(db), 2);
@@ -119,7 +119,7 @@ Test(database, should_increase_capacity) {
 
 Test(database, should_handle_multiple_capacity_increases_and_pushes) {
     sevdb_database *db = NULL;
-    sevdb_db_create(2, &db);
+    cr_assert_eq(sevdb_db_create(2, &db), SEVDB_OK);
     cr_assert_not_null(db);
 
     sevdb_vector *inserted[14] = {0};
@@ -129,7 +129,7 @@ Test(database, should_handle_multiple_capacity_increases_and_pushes) {
             uint32_t idx = sevdb_db_get_count(db);
             float components[2] = {(float)idx, (float)idx * 2.0f};
             sevdb_vector *v = NULL;
-            sevdb_vector_create(idx, 2, components, &v);
+            cr_assert_eq( sevdb_vector_create(idx, 2, components, &v), SEVDB_OK);
             
             cr_assert_not_null(v);
             cr_assert_eq(sevdb_db_push_vector(db, v), SEVDB_OK, "Push failed while capacity had room");
@@ -143,7 +143,7 @@ Test(database, should_handle_multiple_capacity_increases_and_pushes) {
         uint32_t idx = sevdb_db_get_count(db);
         float components[2] = {(float)idx, (float)idx * 2.0f};
         sevdb_vector *v = NULL;
-        sevdb_vector_create(idx, 2, components, &v);
+        cr_assert_eq( sevdb_vector_create(idx, 2, components, &v), SEVDB_OK);
         
         cr_assert_not_null(v);
         cr_assert_eq(sevdb_db_push_vector(db, v), SEVDB_OK, "Push failed after capacity growth at index %d", idx);
@@ -165,7 +165,7 @@ Test(database, should_create_push_and_perform_cosine_similarity_search) {
     int k = 5;
 
     sevdb_database *db = NULL;
-    sevdb_db_create(vector_number, &db);
+    cr_assert_eq(sevdb_db_create(vector_number, &db), SEVDB_OK);
     cr_assert_not_null(db);
 
     int vector_dimension = 2;
@@ -173,7 +173,7 @@ Test(database, should_create_push_and_perform_cosine_similarity_search) {
     for (int i = 0; i < vector_number; i++) {
         float input_components[2] = {1.0f, (float)i * 0.5f};
         sevdb_vector *v = NULL;
-        sevdb_vector_create(i, vector_dimension, input_components, &v);
+        cr_assert_eq( sevdb_vector_create(i, vector_dimension, input_components, &v), SEVDB_OK);
 
         cr_assert_not_null(v);
         cr_assert_eq(sevdb_db_push_vector(db, v), SEVDB_OK);
@@ -181,7 +181,7 @@ Test(database, should_create_push_and_perform_cosine_similarity_search) {
 
     float search_components[2] = {1.0f, 0.0f};
     sevdb_vector *vector_to_compare = NULL;
-    sevdb_vector_create(99, vector_dimension, search_components, &vector_to_compare);
+    cr_assert_eq( sevdb_vector_create(99, vector_dimension, search_components, &vector_to_compare), SEVDB_OK);
 
     cr_assert_not_null(vector_to_compare);
 
@@ -221,9 +221,9 @@ Test(database, should_reject_push_when_database_full) {
     float components[2] = {1.0f, 2.0f};
     sevdb_vector *v1 = NULL, *v2 = NULL, *v3 = NULL;
 
-    sevdb_vector_create(1, 2, components, &v1);
-    sevdb_vector_create(2, 2, components, &v2);
-    sevdb_vector_create(3, 2, components, &v3);
+    cr_assert_eq( sevdb_vector_create(1, 2, components, &v1), SEVDB_OK);
+    cr_assert_eq( sevdb_vector_create(2, 2, components, &v2), SEVDB_OK);
+    cr_assert_eq( sevdb_vector_create(3, 2, components, &v3), SEVDB_OK);
 
     // Fill the database
     cr_assert_eq(sevdb_db_push_vector(db, v1), SEVDB_OK);
@@ -263,27 +263,27 @@ Test(database, regression_should_succeed_on_priority_queue_replacement) {
     // Query vector: looking strictly along the X axis
     float target_comp[2] = {1.0f, 0.0f};
     sevdb_vector *target = NULL;
-    sevdb_vector_create(99, 2, target_comp, &target);
+    cr_assert_eq( sevdb_vector_create(99, 2, target_comp, &target), SEVDB_OK);
 
     // 1. Worst match (orthogonal, cosine similarity ~0.0)
     float c1[2] = {0.0f, 1.0f};
     sevdb_vector *v1 = NULL;
-    sevdb_vector_create(1, 2, c1, &v1);
-    sevdb_db_push_vector(db, v1);
+    cr_assert_eq( sevdb_vector_create(1, 2, c1, &v1), SEVDB_OK);
+    cr_assert_eq(sevdb_db_push_vector(db, v1), SEVDB_OK);
 
     // 2. Mediocre match (cosine similarity ~0.707)
     float c2[2] = {0.5f, 0.5f};
     sevdb_vector *v2 = NULL;
-    sevdb_vector_create(2, 2, c2, &v2);
-    sevdb_db_push_vector(db, v2);
+    cr_assert_eq( sevdb_vector_create(2, 2, c2, &v2), SEVDB_OK);
+    cr_assert_eq(sevdb_db_push_vector(db, v2), SEVDB_OK);
 
     // 3. Best match (exact match, cosine similarity 1.0)
     // Because k=2, inserting this 3rd vector into the search forces the 
     // priority queue to replace the worst stored result (v1).
     float c3[2] = {1.0f, 0.0f};
     sevdb_vector *v3 = NULL;
-    sevdb_vector_create(3, 2, c3, &v3);
-    sevdb_db_push_vector(db, v3);
+    cr_assert_eq( sevdb_vector_create(3, 2, c3, &v3), SEVDB_OK);
+    cr_assert_eq(sevdb_db_push_vector(db, v3), SEVDB_OK);
 
     sevdb_similarity_scored_vector results[2];
     int count = 0;

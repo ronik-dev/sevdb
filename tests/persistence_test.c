@@ -30,12 +30,12 @@ static void truncate_file(const char* path, long new_size) {
 Test(persistence, should_serialize_and_deserialize_successfully) {
     const char *path = "test_db_happy_path.sevdb";
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK );
 
     float components[2] = {1.5f, 2.5f};
     sevdb_vector *v = NULL;
-    sevdb_vector_create(42, 2, components, &v);
-    sevdb_db_push_vector(db, v);
+    cr_assert_eq(sevdb_vector_create(42, 2, components, &v), SEVDB_OK);
+    cr_assert_eq(sevdb_db_push_vector(db, v),SEVDB_OK);
 
     cr_assert(sevdb_db_serialize(db, path), "Serialization failed");
     sevdb_db_destroy(db);
@@ -55,7 +55,7 @@ Test(persistence, should_serialize_and_deserialize_successfully) {
 Test(persistence, should_reject_invalid_magic_number) {
     const char *path = "test_db_bad_magic.sevdb";
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK );
     sevdb_db_serialize(db, path);
     sevdb_db_destroy(db);
 
@@ -71,7 +71,7 @@ Test(persistence, should_reject_invalid_magic_number) {
 Test(persistence, should_reject_unsupported_version) {
     const char *path = "test_db_bad_version.sevdb";
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK );
     sevdb_db_serialize(db, path);
     sevdb_db_destroy(db);
 
@@ -87,12 +87,12 @@ Test(persistence, should_reject_unsupported_version) {
 Test(persistence, should_reject_truncated_file) {
     const char *path = "test_db_truncated.sevdb";
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK );
     
     float components[2] = {1.0f, 2.0f};
     sevdb_vector *v = NULL;
-    sevdb_vector_create(1, 2, components, &v);
-    sevdb_db_push_vector(db, v);
+    cr_assert_eq(sevdb_vector_create(1, 2, components, &v), SEVDB_OK);
+    cr_assert_eq(sevdb_db_push_vector(db, v),SEVDB_OK);
     sevdb_db_serialize(db, path);
     sevdb_db_destroy(db);
 
@@ -108,7 +108,7 @@ Test(persistence, should_reject_truncated_file) {
 Test(persistence, should_reject_corrupted_checksum) {
     const char *path = "test_db_bad_crc.sevdb";
     sevdb_database *db = NULL;
-    sevdb_db_create(5, &db);
+    cr_assert_eq(sevdb_db_create(5, &db), SEVDB_OK );
     sevdb_db_serialize(db, path);
     sevdb_db_destroy(db);
 

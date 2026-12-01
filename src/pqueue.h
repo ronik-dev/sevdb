@@ -1,5 +1,4 @@
 #pragma once
-#include <stdbool.h>
 
 /**
  * @struct pq_element

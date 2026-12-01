@@ -6,8 +6,6 @@
 #define USED    1
 #define DELETED 2
 
-
-
 /**
  * @struct hashmap
  * @brief A linear-probing hash map for storing key-value pairs in O(1) average time.
