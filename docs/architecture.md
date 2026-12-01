@@ -5,7 +5,7 @@ It complements `docs/devlogs/`, which tracks the day-to-day *what* and *when*; t
 
 ## Goals and non-goals
 
-sevdb is a small embedded vector database written in C17, built primarily as a learning exercise in C and as a lightweight retrieval backend for a personal RAG project.
+sevdb is a small embedded vector database written in C23, built primarily as a learning exercise in C and as a lightweight retrieval backend for a personal RAG project.
 It deliberately does **not** aim to be a production-grade vector store.
 Concretely, it does not (at least for now) provide:
 
@@ -236,7 +236,7 @@ This is the same reasoning that motivates having a versioned CMake project: forw
 - **CRC32 checksum over the whole payload**, verified before any deserialization logic runs.
 If the checksum doesn't match, `sevdb_db_deserialize` fails fast and returns `NULL` rather than attempting to parse a possibly-corrupted structure, corruption is treated as "no valid database," not "best effort partial load."
 - **Atomic write via temp-file + rename.** `sevdb_db_serialize` writes to a `mkstemp`-generated temporary file in the same directory, and only `rename()`s it over the destination path after the full write (including checksum) has succeeded and been flushed.
-Since `rename()` is atomic on POSIX filesystems, a process crash or power loss mid-write can never leave a half-written file at the destination path, the destination is either the old complete file or the new complete file, never a corrupt hybrid. This is why `persistence.c` currently depends on POSIX (`mkstemp`, `unistd.h`) rather than pure C11/C17, standard C has no atomic rename-on-commit primitive (see Known Limitations).
+Since `rename()` is atomic on POSIX filesystems, a process crash or power loss mid-write can never leave a half-written file at the destination path, the destination is either the old complete file or the new complete file, never a corrupt hybrid. This is why `persistence.c` currently depends on POSIX (`mkstemp`, `unistd.h`) rather than pure C23, standard C has no atomic rename-on-commit primitive (see Known Limitations).
 
 ## Error-handling convention
 

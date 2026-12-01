@@ -16,7 +16,7 @@ This project will not (at least in the short term)
 - Provide a structured query language, functionalities will be accessible via the program api
 
 #### Build Test and Run
-The project relies on [Docker](https://www.docker.com/) to provide a consistent C17 build environment with [CMake](https://cmake.org/) and [Criterion](https://criterion.readthedocs.io/en/master/intro.html)* pre-installed. 
+The project relies on [Docker](https://www.docker.com/) to provide a consistent C23 build environment with [CMake](https://cmake.org/) and [Criterion](https://criterion.readthedocs.io/en/master/intro.html)* pre-installed. 
 In the future i will provide a build without testing dependencies, but its out of scope for now.
 
 Use the included `Makefile` to interact with the project:
