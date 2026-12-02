@@ -13,7 +13,7 @@
 static const uint32_t version = 1;
 
 bool sevdb_vector_serialize(FILE* fp, sevdb_vector* v){
-    if (v == NULL || fp == NULL) return false;
+    if (v == nullptr || fp == nullptr) return false;
     // serialize id
     if (fwrite(&v->id, sizeof(v->id), 1, fp) != 1){
         return false;
@@ -34,11 +34,11 @@ bool sevdb_vector_serialize(FILE* fp, sevdb_vector* v){
 
 
 bool sevdb_db_serialize(sevdb_database *db, const char *path) {
-    if (db == NULL || path == NULL) return false;
+    if (db == nullptr|| path == nullptr) return false;
 
     uint32_t serialized_count = 0;
     for (uint32_t i = 0; i < db->capacity; i++) {
-        if (db->vectors[i] != NULL) serialized_count++;
+        if (db->vectors[i] != nullptr) serialized_count++;
     }
     if (serialized_count != db->count) return false;
 
@@ -50,7 +50,7 @@ bool sevdb_db_serialize(sevdb_database *db, const char *path) {
     if (fd == -1) return false;
 
     FILE* fp_temp = fdopen(fd, "wb+");
-    if (fp_temp == NULL) {
+    if (fp_temp == nullptr) {
         close(fd);
         remove(temp_path);
         return false;
@@ -62,7 +62,7 @@ bool sevdb_db_serialize(sevdb_database *db, const char *path) {
     if (fwrite(&db->count, sizeof(db->count), 1, fp_temp) != 1) goto fail;
 
     for (uint32_t i = 0; i < db->capacity; i++) {
-        if (db->vectors[i] == NULL) continue;
+        if (db->vectors[i] == nullptr) continue;
         if (!sevdb_vector_serialize(fp_temp, db->vectors[i])) goto fail;
     }
 
@@ -120,56 +120,56 @@ fail:
  *   uint32_t  checksum
  */
 sevdb_database* sevdb_db_deserialize_v1(FILE* fp) {
-    if (fp == NULL) return NULL;
+    if (fp == nullptr) return nullptr;
 
     uint32_t capacity;
     if (fread(&capacity, sizeof(capacity), 1, fp) != 1)
-        return NULL;
+        return nullptr;
 
     uint32_t count;
     if (fread(&count, sizeof(count), 1, fp) != 1)
-        return NULL;
-    if (count > capacity) return NULL;
+        return nullptr;
+    if (count > capacity) return nullptr;
 
-    sevdb_database *new_db = NULL;
+    sevdb_database *new_db = nullptr;
     if (sevdb_db_create(capacity, &new_db) != SEVDB_OK) {
-        return NULL;
+        return nullptr;
     }
 
     for (uint32_t v = 0; v < count; v++) {
         uint32_t v_id;
         if (fread(&v_id, sizeof(v_id), 1, fp) != 1) {
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
 
         uint32_t v_dimensions;
         if (fread(&v_dimensions, sizeof(v_dimensions), 1, fp) != 1) {
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
         if (v_dimensions == 0 || v_dimensions > SEVDB_MAX_VECTOR_DIMENSIONS) {
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
 
         float *v_components = malloc(sizeof(float) * v_dimensions);
-        if (v_components == NULL) {
+        if (v_components == nullptr) {
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
 
         if (fread(v_components, sizeof(float), v_dimensions, fp) != v_dimensions) {
             free(v_components);
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
 
-        sevdb_vector *new_vector = NULL;
+        sevdb_vector *new_vector = nullptr;
         if (sevdb_vector_create(v_id, v_dimensions, v_components, &new_vector) != SEVDB_OK) {
             free(v_components);
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
         
         free(v_components); // sevdb_vector_create memcpy's the components, safe to free now
@@ -177,7 +177,7 @@ sevdb_database* sevdb_db_deserialize_v1(FILE* fp) {
         if (sevdb_db_push_vector(new_db, new_vector) != SEVDB_OK) {
             sevdb_vector_destroy(new_vector);
             sevdb_db_destroy(new_db);
-            return NULL;
+            return nullptr;
         }
     }
 
@@ -187,42 +187,42 @@ sevdb_database* sevdb_db_deserialize_v1(FILE* fp) {
 sevdb_database* sevdb_db_deserialize(const char *path) {
     FILE* fp = fopen(path, "rb");
 
-    if (fp == NULL) {
-        return NULL;
+    if (fp == nullptr) {
+        return nullptr;
     }
 
-    sevdb_database* new_db = NULL;
+    sevdb_database* new_db = nullptr;
 
     char magic_buffer[MAGIC_SIZE];
 
     if (fread(magic_buffer, MAGIC_SIZE, 1, fp) != 1) {
         fclose(fp);
-        return NULL;
+        return nullptr;
     }
 
     if (memcmp(MAGIC, magic_buffer, MAGIC_SIZE) != 0) {
         fclose(fp);
-        return NULL;
+        return nullptr;
     }
 
     uint32_t file_version;
 
     if (fread(&file_version, sizeof(file_version), 1, fp) != 1) {
         fclose(fp);
-        return NULL;
+        return nullptr;
     }
     
     long current_pos = ftell(fp);
     
     if (fseek(fp, -((long)sizeof(uint32_t)), SEEK_END) != 0) {
         fclose(fp);
-        return NULL;
+        return nullptr;
     }
     
     uint32_t saved_crc;
     if (fread(&saved_crc, sizeof(saved_crc), 1, fp) != 1) {
         fclose(fp);
-        return NULL;
+        return nullptr;
     }
     
     long data_length = ftell(fp) - sizeof(uint32_t);
@@ -238,7 +238,7 @@ sevdb_database* sevdb_db_deserialize(const char *path) {
         
         if (bytes_read != to_read) {
             fclose(fp);
-            return NULL;
+            return nullptr;
         }
         
         calculated_crc = crc32(calculated_crc, chunk, bytes_read);
@@ -247,7 +247,7 @@ sevdb_database* sevdb_db_deserialize(const char *path) {
     
     if (calculated_crc != saved_crc) {
         fclose(fp);
-        return NULL; // CORRUPTED FILE
+        return nullptr; // CORRUPTED FILE
     }
     
     // . Restore the file pointer to where it was so deserialization can continue normally
@@ -260,7 +260,7 @@ sevdb_database* sevdb_db_deserialize(const char *path) {
 
         default:
             fclose(fp);
-            return NULL;
+            return nullptr;
     }
 
     fclose(fp);

@@ -15,17 +15,17 @@
 //----------
 
 sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float components[dimensions], sevdb_vector **result){
-    if (result == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
-    *result = NULL;
+    if (result == nullptr) return SEVDB_ERROR_INVALID_ARGUMENT;
+    *result = nullptr;
     if (dimensions == 0 
-        || components == NULL 
+        || components == nullptr 
         || dimensions > SEVDB_MAX_VECTOR_DIMENSIONS) {
         return SEVDB_ERROR_INVALID_ARGUMENT;
     }
     size_t components_size = sizeof(float)*dimensions;
     size_t total_size = sizeof(sevdb_vector) + components_size;
     sevdb_vector *v = malloc(total_size);
-    if (v == NULL) return SEVDB_ERROR_OUT_OF_MEMORY;
+    if (v == nullptr) return SEVDB_ERROR_OUT_OF_MEMORY;
     v->id = id; 
     v->dimensions = dimensions; 
     memcpy(v->components, components, components_size);
@@ -34,21 +34,21 @@ sevdb_state sevdb_vector_create(uint32_t id, uint32_t dimensions, const float co
 }
 
 void sevdb_vector_destroy(sevdb_vector *v){
-    if (v != NULL) free(v);
+    if (v != nullptr) free(v);
 }
 
 uint32_t sevdb_vector_get_id(const sevdb_vector *v){
-    assert(v != NULL);
+    assert(v != nullptr);
     return v->id;
 }
 
 uint32_t sevdb_vector_get_dimensions(const sevdb_vector *v){
-    assert(v != NULL);
+    assert(v != nullptr);
     return v->dimensions;
 }
 
 const float* sevdb_vector_get_components(const sevdb_vector *v){
-    assert(v != NULL);
+    assert(v != nullptr);
     return v->components;
 }
 
@@ -59,18 +59,18 @@ const float* sevdb_vector_get_components(const sevdb_vector *v){
 //------------
 
 sevdb_state sevdb_db_create(uint32_t capacity, sevdb_database **result){
-    if (capacity == 0 || result == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
-    *result = NULL;
+    if (capacity == 0 || result == nullptr) return SEVDB_ERROR_INVALID_ARGUMENT;
+    *result = nullptr;
     sevdb_database *db = malloc(sizeof(sevdb_database));
-    if (db == NULL) return SEVDB_ERROR_OUT_OF_MEMORY;
+    if (db == nullptr) return SEVDB_ERROR_OUT_OF_MEMORY;
     db->capacity = capacity;
     db->count = 0;
     db->vectors = calloc(capacity, sizeof(sevdb_vector*));
-    if (db->vectors == NULL){
+    if (db->vectors == nullptr){
         free(db);
         return SEVDB_ERROR_OUT_OF_MEMORY;
     }
-    hashmap* hm = NULL;
+    hashmap* hm = nullptr;
     switch(hm_create(capacity,&hm)){
         case HM_OK:
               break;
@@ -82,7 +82,7 @@ sevdb_state sevdb_db_create(uint32_t capacity, sevdb_database **result){
             return SEVDB_ERROR_INTERNAL;
     }
     db->vector_id_map = hm;
-    if (db->vector_id_map == NULL){
+    if (db->vector_id_map == nullptr){
         free(db->vectors);
         free(db);
         return SEVDB_ERROR_INTERNAL;
@@ -92,22 +92,22 @@ sevdb_state sevdb_db_create(uint32_t capacity, sevdb_database **result){
 }
 
 void sevdb_db_destroy(sevdb_database *db){
-    if (db == NULL) return; 
-    if (db->vectors != NULL){
+    if (db == nullptr) return; 
+    if (db->vectors != nullptr){
         for (uint32_t i = 0; i < db->capacity; i++){
-            if (db->vectors[i] != NULL){
+            if (db->vectors[i] != nullptr){
                 sevdb_vector_destroy(db->vectors[i]);  
             }
         }
         free(db->vectors);
     }
-    if (db->vector_id_map != NULL) hm_destroy(db->vector_id_map);
+    if (db->vector_id_map != nullptr) hm_destroy(db->vector_id_map);
     free(db);
 }
 
 
 sevdb_state sevdb_db_increase_capacity(sevdb_database *db, uint32_t increase){
-    if (db == NULL || increase == 0) return SEVDB_ERROR_INVALID_ARGUMENT;
+    if (db == nullptr || increase == 0) return SEVDB_ERROR_INVALID_ARGUMENT;
     uint64_t new_capacity = (uint64_t)db->capacity + increase;
     if (new_capacity > UINT32_MAX) return SEVDB_ERROR_INVALID_ARGUMENT;
 
@@ -116,7 +116,7 @@ sevdb_state sevdb_db_increase_capacity(sevdb_database *db, uint32_t increase){
     }
     size_t new_size = new_capacity * sizeof(sevdb_vector*);
     sevdb_vector** temp = realloc(db->vectors, new_size);
-    if (temp == NULL) return SEVDB_ERROR_OUT_OF_MEMORY;
+    if (temp == nullptr) return SEVDB_ERROR_OUT_OF_MEMORY;
     memset(temp + db->capacity, 0,(new_capacity - db->capacity) * sizeof(sevdb_vector*));
 
     db->capacity = (uint32_t)new_capacity;
@@ -125,17 +125,17 @@ sevdb_state sevdb_db_increase_capacity(sevdb_database *db, uint32_t increase){
 }
 
 uint32_t sevdb_db_get_capacity(const sevdb_database *db){
-    assert(db != NULL);
+    assert(db != nullptr);
     return db->capacity;
 }
 
 uint32_t sevdb_db_get_count(const sevdb_database *db){
-    assert(db != NULL);
+    assert(db != nullptr);
     return db->count;
 }
 
 sevdb_state sevdb_db_push_vector(sevdb_database *db, sevdb_vector *v){
-    if (db == NULL || v == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
+    if (db == nullptr || v == nullptr) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (db->count >= db->capacity) return SEVDB_ERROR_DATABASE_FULL;
     if (hm_contains_key(db->vector_id_map, v->id)) {
         return SEVDB_ERROR_DUPLICATE_ID;
@@ -158,7 +158,7 @@ sevdb_state sevdb_db_push_vector(sevdb_database *db, sevdb_vector *v){
 }
 
 sevdb_vector* sevdb_db_get_vector_by_id(sevdb_database *db, uint32_t id){
-    if (db == NULL || db->count == 0) return NULL;
+    if (db == nullptr || db->count == 0) return nullptr;
     uint32_t index; 
     switch(hm_get_value(db->vector_id_map, id, &index)){
         case HM_OK:
@@ -166,18 +166,18 @@ sevdb_vector* sevdb_db_get_vector_by_id(sevdb_database *db, uint32_t id){
         case HM_ERROR_NOT_FOUND:
         case HM_ERROR_INVALID_ARGUMENT:
         default:
-            return NULL;
+            return nullptr;
     }
-    if (index >= db->count) return NULL;
+    if (index >= db->count) return nullptr;
     sevdb_vector *v = db->vectors[index];
-    if (v != NULL && v->id == id){
+    if (v != nullptr && v->id == id){
         return v; 
     }
-    return NULL;
+    return nullptr;
 }
 
 sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id){
-    if (db == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
+    if (db == nullptr) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (db->count == 0) return SEVDB_ERROR_NOT_FOUND;
     uint32_t index;
     
@@ -193,7 +193,7 @@ sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id){
     
     // Validate the map entry before modifying anything.
     if (index >= db->count ||
-        db->vectors[index] == NULL ||
+        db->vectors[index] == nullptr ||
         db->vectors[index]->id != id) {
         return SEVDB_ERROR_INTERNAL;
     }
@@ -203,7 +203,7 @@ sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id){
     
     if (index != last_index) {
         sevdb_vector *last_vector = db->vectors[last_index];
-        if (last_vector == NULL) {
+        if (last_vector == nullptr) {
             return SEVDB_ERROR_INTERNAL;
         }
         
@@ -234,7 +234,7 @@ sevdb_state sevdb_db_remove_vector_by_id(sevdb_database *db, uint32_t id){
         }
     }
     
-    db->vectors[last_index] = NULL;
+    db->vectors[last_index] = nullptr;
     db->count--;
     sevdb_vector_destroy(removed);
     
@@ -245,7 +245,7 @@ static bool is_max_heap(float a, float b) { return a > b; }
 static bool is_min_heap(float a, float b) { return a < b; }
 
 sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_vector* v, int k, int* out_result_count, sevdb_similarity_scored_vector out_results[k]){
-    if (db == NULL || v == NULL || out_results == NULL || out_result_count == NULL) return SEVDB_ERROR_INVALID_ARGUMENT;
+    if (db == nullptr || v == nullptr || out_results == nullptr || out_result_count == nullptr) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (k<=0) return SEVDB_ERROR_INVALID_ARGUMENT;
     if (db->count == 0){
         *out_result_count = 0;
@@ -262,7 +262,7 @@ sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_ve
             return SEVDB_ERROR_INTERNAL;
             break;
     }
-    if (pq == NULL) return SEVDB_ERROR_INTERNAL;
+    if (pq == nullptr) return SEVDB_ERROR_INTERNAL;
 
     sevdb_vector* candidate;
     pq_element worst_saved_el;
@@ -273,7 +273,7 @@ sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_ve
 
     for(uint32_t i = 0; i < db->count; i++){
         candidate = db->vectors[i];
-        if (candidate == NULL || candidate->dimensions != v->dimensions) {
+        if (candidate == nullptr || candidate->dimensions != v->dimensions) {
             continue; 
         }
 

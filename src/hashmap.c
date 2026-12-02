@@ -21,13 +21,13 @@ typedef struct hashmap {
 } hashmap;
 
 hm_state hm_create(uint32_t capacity, hashmap** out_result){
-    if (capacity == 0 || out_result == NULL) return HM_ERROR_INVALID_ARGUMENT;
+    if (capacity == 0 || out_result == nullptr) return HM_ERROR_INVALID_ARGUMENT;
     hashmap* hm = malloc(sizeof(hashmap));
-    if (hm == NULL) return HM_ERROR_OUT_OF_MEMORY;
+    if (hm == nullptr) return HM_ERROR_OUT_OF_MEMORY;
     hm->capacity= capacity;
     hm->count = 0;
     hm->elements = calloc(capacity, sizeof(hm_element));
-    if (hm->elements == NULL){
+    if (hm->elements == nullptr){
         free(hm);
         return HM_ERROR_OUT_OF_MEMORY;
     }
@@ -36,8 +36,8 @@ hm_state hm_create(uint32_t capacity, hashmap** out_result){
 }
 
 bool hm_destroy(hashmap *hm){
-    if (hm == NULL) return false;
-    if (hm->elements != NULL) free(hm->elements);
+    if (hm == nullptr) return false;
+    if (hm->elements != nullptr) free(hm->elements);
     free(hm);
     return true;
 }
@@ -65,7 +65,7 @@ uint32_t hm_hash(uint32_t key, uint32_t capacity){
  * into its new, mathematically correct position.
  */
 bool hm_grow(hashmap *hm){
-    if (hm == NULL) return false;
+    if (hm == nullptr) return false;
     uint32_t new_capacity;
     if (hm->capacity > UINT32_MAX / 2){
         new_capacity = UINT32_MAX;
@@ -74,7 +74,7 @@ bool hm_grow(hashmap *hm){
     }
 
     hm_element* new_elements = calloc(new_capacity, sizeof(hm_element));
-    if (new_elements == NULL) return false;
+    if (new_elements == nullptr) return false;
     
     for (uint32_t i = 0; i < hm->capacity; i++) {
         if (hm->elements[i].used == USED) {
@@ -99,7 +99,7 @@ bool hm_grow(hashmap *hm){
 
 
 hm_element* search (const hashmap* hm, uint32_t key){
-    if (hm == NULL) return NULL;
+    if (hm == nullptr) return nullptr;
     uint32_t i = hm_hash(key, hm->capacity);
     while(hm->elements[i].used != EMPTY){
         if (hm->elements[i].used == USED && hm->elements[i].key == key){
@@ -107,7 +107,7 @@ hm_element* search (const hashmap* hm, uint32_t key){
         }
         i = hm_hash(i+1,hm->capacity);
     }
-    return NULL;
+    return nullptr;
 }
 
 
@@ -119,11 +119,11 @@ hm_element* search (const hashmap* hm, uint32_t key){
  * We still cant grow over the max capacity of the hashmap
  */
 hm_state hm_insert_new(hashmap* hm, uint32_t key, uint32_t value){
-    if (hm == NULL) return HM_ERROR_INVALID_ARGUMENT;
+    if (hm == nullptr) return HM_ERROR_INVALID_ARGUMENT;
     
     // duplicate detection
     uint32_t i = hm_hash(key, hm->capacity);
-    if(search(hm, key) != NULL){
+    if(search(hm, key) != nullptr){
         return HM_ERROR_DUPLICATE_KEY;    
     }
     
@@ -148,7 +148,7 @@ hm_state hm_insert_new(hashmap* hm, uint32_t key, uint32_t value){
 }
 
 hm_state hm_update_value(hashmap* hm, uint32_t key, uint32_t value){
-    if (hm == NULL) return HM_ERROR_INVALID_ARGUMENT;
+    if (hm == nullptr) return HM_ERROR_INVALID_ARGUMENT;
     hm_element* duplicate = search(hm, key);
     if(duplicate){
         duplicate->value = value;
@@ -158,16 +158,16 @@ hm_state hm_update_value(hashmap* hm, uint32_t key, uint32_t value){
 }
 
 bool hm_contains_key(const hashmap* hm, uint32_t key){
-    if (hm == NULL) return false;
+    if (hm == nullptr) return false;
     hm_element* target = search(hm, key);
-    if(target == NULL) return false;
+    if(target == nullptr) return false;
     return true;
 }
 
 hm_state hm_get_value(const hashmap* hm, uint32_t key, uint32_t *out_value){
-    if (hm == NULL || out_value == NULL) return HM_ERROR_INVALID_ARGUMENT;
+    if (hm == nullptr|| out_value == nullptr) return HM_ERROR_INVALID_ARGUMENT;
     hm_element* target = search(hm, key);
-    if(target == NULL) return HM_ERROR_NOT_FOUND;
+    if(target == nullptr) return HM_ERROR_NOT_FOUND;
     *out_value = target->value;
     return HM_OK;
 }
@@ -180,9 +180,9 @@ hm_state hm_get_value(const hashmap* hm, uint32_t key, uint32_t *out_value){
  * unreachable during search.
  */
 hm_state hm_remove(hashmap* hm, uint32_t key){
-    if (hm == NULL) return HM_ERROR_INVALID_ARGUMENT;
+    if (hm == nullptr) return HM_ERROR_INVALID_ARGUMENT;
     hm_element* target = search(hm,key);
-    if (target == NULL) return HM_ERROR_NOT_FOUND;
+    if (target == nullptr) return HM_ERROR_NOT_FOUND;
     target->value = 0;
     target->used= DELETED;
     hm->count--;
@@ -190,13 +190,13 @@ hm_state hm_remove(hashmap* hm, uint32_t key){
 }
 
 bool hm_get_capacity(const hashmap* hm, uint32_t* out_result){
-    if (hm == NULL || out_result == NULL) return false;
+    if (hm == nullptr || out_result == nullptr) return false;
     *out_result = hm->capacity;
     return true;
 }
 
 bool hm_get_count(const hashmap* hm, uint32_t* out_result){
-    if (hm == NULL || out_result == NULL) return false;
+    if (hm == nullptr|| out_result == nullptr) return false;
     *out_result = hm->count;
     return true;
 }

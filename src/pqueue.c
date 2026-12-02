@@ -26,7 +26,7 @@ static void heapify_up(pqueue* pq, int index){
 }
 
 static void heapify_down(pqueue* pq, int index){
-    if(pq == NULL) return;
+    if(pq == nullptr) return;
     int smallest = index;
     int left = 2 * index + 1;
     int right = 2 * index + 2;
@@ -50,12 +50,12 @@ static void heapify_down(pqueue* pq, int index){
 pq_state pq_create(int capacity, pq_compare_fn comparator, pqueue** out_result){
     if(capacity <= 0) return PQ_ERROR_INVALID_ARGUMENT;
     pqueue* pq = malloc(sizeof(pqueue));
-    if(pq == NULL) return PQ_ERROR_OUT_OF_MEMORY;
+    if(pq == nullptr) return PQ_ERROR_OUT_OF_MEMORY;
     pq->capacity = capacity; 
     pq->count = 0;
     pq->comparator = comparator;
     pq->elements = calloc(capacity, sizeof(pq_element));
-    if(pq->elements == NULL){
+    if(pq->elements == nullptr){
         free(pq);
         return PQ_ERROR_OUT_OF_MEMORY;
     }    
@@ -65,14 +65,14 @@ pq_state pq_create(int capacity, pq_compare_fn comparator, pqueue** out_result){
 }
 
 void pq_destroy(pqueue* pq){
-    if (pq == NULL) return; 
-    if (pq->elements !=NULL) free(pq->elements);
+    if (pq == nullptr) return; 
+    if (pq->elements !=nullptr) free(pq->elements);
     free(pq);
 }
 
 
 pq_state pq_enqueue(pqueue* pq, float priority, void* content){
-    if (pq == NULL || isnan(priority)) return PQ_ERROR_INVALID_ARGUMENT; 
+    if (pq == nullptr || isnan(priority)) return PQ_ERROR_INVALID_ARGUMENT; 
     if (pq->capacity == pq->count) return PQ_ERROR_FULL;
     //creating element
     pq_element new_pq_el = {.content = content, .priority = priority};
@@ -83,7 +83,7 @@ pq_state pq_enqueue(pqueue* pq, float priority, void* content){
 }
 
 bool pq_dequeue(pqueue* pq, pq_element* out_item){
-    if(pq == NULL || pq->count == 0 || out_item == NULL) return false;
+    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return false;
 
     pq_element pq_el = pq->elements[0];
     pq->elements[0] = pq->elements[--pq->count];
@@ -94,25 +94,25 @@ bool pq_dequeue(pqueue* pq, pq_element* out_item){
 }
 
 bool pq_peek(const pqueue* pq, pq_element* out_item){
-    if(pq == NULL || pq->count == 0 || out_item == NULL) return false;
+    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return false;
     *out_item = pq->elements[0];
     return true;
 }
 
 bool pq_get_count(const pqueue* pq, int* out_result){
-    if(pq == NULL) return false;
+    if(pq == nullptr) return false;
     *out_result = pq->count;
     return true;
 }
 
 bool pq_get_capacity(const pqueue* pq, int* out_result){
-    if(pq == NULL) return false;
+    if(pq == nullptr) return false;
     *out_result = pq->capacity;
     return true;
 }
 
 bool pq_clear(pqueue* pq){
-    if(pq == NULL) return false;
+    if(pq == nullptr) return false;
     pq->count=0;
     return true;
 }
