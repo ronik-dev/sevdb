@@ -17,7 +17,6 @@ static void swap(pq_element* pq_el1, pq_element* pq_el2){
 
 static void heapify_up(pqueue* pq, int index){
     if(index > 0
-       //&& pq->elements[(index - 1) / 2].priority > pq->elements[index].priority) {
        && pq->comparator( pq->elements[index].priority, pq->elements[(index - 1) / 2].priority)) {
         swap(&pq->elements[(index - 1) / 2],
              &pq->elements[index]);
@@ -32,12 +31,10 @@ static void heapify_down(pqueue* pq, int index){
     int right = 2 * index + 2;
 
     if (left < pq->count
-        //&& pq->elements[left].priority < pq->elements[smallest].priority)
         && pq->comparator(pq->elements[left].priority,pq->elements[smallest].priority))
         smallest = left;
 
     if (right < pq->count
-        //&& pq->elements[right].priority < pq->elements[smallest].priority)
         && pq->comparator(pq->elements[right].priority,pq->elements[smallest].priority))
         smallest = right;
 
@@ -48,7 +45,7 @@ static void heapify_down(pqueue* pq, int index){
 }
 
 pq_state pq_create(int capacity, pq_compare_fn comparator, pqueue** out_result){
-    if(capacity <= 0) return PQ_ERROR_INVALID_ARGUMENT;
+    if(capacity <= 0 || comparator == NULL || out_result == NULL) return PQ_ERROR_INVALID_ARGUMENT;
     pqueue* pq = malloc(sizeof(pqueue));
     if(pq == nullptr) return PQ_ERROR_OUT_OF_MEMORY;
     pq->capacity = capacity; 
