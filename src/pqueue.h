@@ -35,7 +35,7 @@ typedef bool(*pq_compare_fn)(float a, float b);
 typedef struct pqueue pqueue;
 
 
-typedef enum pq_state {
+typedef enum [[nodiscard]] pq_state{
     PQ_OK = 0,                      //Operation succeded :)
 
     PQ_ERROR_INVALID_ARGUMENT,      //Function called with unacceptable :( argument, try again.
@@ -83,7 +83,7 @@ pq_state pq_enqueue(pqueue* pq, float priority, void* content);
  * @return True on success. False if the queue is empty, NULL, or out_item is NULL 
  *         (*out_item is left unmodified).
  */
-bool pq_dequeue(pqueue* pq, pq_element* out_item);
+pq_state pq_dequeue(pqueue* pq, pq_element* out_item);
 
 /**
  * @brief Copies the highest-ranking element into *out_item without removing it.
@@ -92,7 +92,7 @@ bool pq_dequeue(pqueue* pq, pq_element* out_item);
  * @param out_item Caller-allocated struct to be populated with the element.
  * @return True on success. False if the queue is empty, NULL, or out_item is NULL.
  */
-bool pq_peek(const pqueue* pq, pq_element* out_item);
+pq_state pq_peek(const pqueue* pq, pq_element* out_item);
 
 /**
  * @brief Retrieves the number of elements currently stored in the queue.
@@ -101,7 +101,7 @@ bool pq_peek(const pqueue* pq, pq_element* out_item);
  * @param out_result Pointer to a variable where the retrieved element count will be written.
  * @return True on success, False if pq or out_result is NULL.
  */
-bool pq_get_count(const pqueue* pq, int* out_result);
+pq_state pq_get_count(const pqueue* pq, int* out_result);
 
 /**
  * @brief Retrieves the maximum capacity of the queue.
@@ -110,7 +110,7 @@ bool pq_get_count(const pqueue* pq, int* out_result);
  * @param out_result Pointer to a variable where the retrieved fixed capacity will be written.
  * @return True on success, False if pq or out_result is NULL.
  */
-bool pq_get_capacity(const pqueue* pq, int* out_result);
+pq_state pq_get_capacity(const pqueue* pq, int* out_result);
 
 /**
  * @brief Empties the queue by resetting the count to zero.
@@ -119,4 +119,4 @@ bool pq_get_capacity(const pqueue* pq, int* out_result);
  * @param pq Pointer to the queue.
  * @return True on success, False if pq is NULL.
  */
-bool pq_clear(pqueue* pq);
+pq_state pq_clear(pqueue* pq);

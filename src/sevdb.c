@@ -279,8 +279,14 @@ sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_ve
 
         candidate_cos_sim = get_cosine_similarity(v->dimensions, v->components, candidate->components);
 
-        if(!pq_get_capacity(pq, &pq_capacity)) return SEVDB_ERROR_INTERNAL;
-        if(!pq_get_count(pq, &pq_count)) return SEVDB_ERROR_INTERNAL;
+        if(pq_get_capacity(pq, &pq_capacity) != PQ_OK){
+            pq_destroy(pq);
+            return SEVDB_ERROR_INTERNAL;
+        }
+        if(pq_get_count(pq, &pq_count) != PQ_OK){
+            pq_destroy(pq);
+            return SEVDB_ERROR_INTERNAL;
+        }
 
         if (pq_count < pq_capacity){
             switch (pq_enqueue(pq, candidate_cos_sim, candidate)){
@@ -291,13 +297,14 @@ sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_ve
                     return SEVDB_ERROR_INTERNAL;
             }
         } else {
-            if (!pq_peek(pq, &worst_saved_el)){
+            if (pq_peek(pq, &worst_saved_el) != PQ_OK){
                 pq_destroy(pq);
                 return SEVDB_ERROR_INTERNAL; 
             }
 
             if (candidate_cos_sim > worst_saved_el.priority){
-                if (!pq_dequeue(pq, &worst_saved_el) || pq_enqueue(pq, candidate_cos_sim, candidate) != PQ_OK) {
+                if (pq_dequeue(pq, &worst_saved_el) != PQ_OK 
+                        || pq_enqueue(pq, candidate_cos_sim, candidate) != PQ_OK) {
                     pq_destroy(pq);
                     return SEVDB_ERROR_INTERNAL;
                 }
@@ -306,13 +313,13 @@ sevdb_state sevdb_db_search_k_similar_vectors(sevdb_database *db, const sevdb_ve
     }
 
     int retrieved;
-    if(!pq_get_count(pq, &retrieved)){
+    if(pq_get_count(pq, &retrieved) != PQ_OK){
         return SEVDB_ERROR_INTERNAL;
     }
     pq_element out;
 
     for(int i = retrieved - 1; i >= 0; i--){
-        if  (pq_dequeue(pq, &out)) {
+        if  (pq_dequeue(pq, &out) == PQ_OK) {
             out_results[i].vector = (sevdb_vector*)out.content;
             out_results[i].score = out.priority;
         }

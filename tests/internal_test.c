@@ -290,7 +290,6 @@ Test(database, regression_should_succeed_on_priority_queue_replacement) {
 
     // The old bug caused this call to fail when the PQ replacement succeeded
     sevdb_state status = sevdb_db_search_k_similar_vectors(db, target, 2, &count, results);
-    
     cr_assert_eq(status, SEVDB_OK, "Search returned an error state during PQ replacement");
     cr_assert_eq(count, 2, "Search should return exactly k=2 results");
     

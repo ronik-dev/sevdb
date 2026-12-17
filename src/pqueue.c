@@ -79,37 +79,37 @@ pq_state pq_enqueue(pqueue* pq, float priority, void* content){
     return PQ_OK;
 }
 
-bool pq_dequeue(pqueue* pq, pq_element* out_item){
-    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return false;
+pq_state pq_dequeue(pqueue* pq, pq_element* out_item){
+    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return PQ_ERROR_INVALID_ARGUMENT;
 
     pq_element pq_el = pq->elements[0];
     pq->elements[0] = pq->elements[--pq->count];
     heapify_down(pq, 0);
     out_item->priority = pq_el.priority;
     out_item->content = pq_el.content;
-    return true;
+    return PQ_OK;
 }
 
-bool pq_peek(const pqueue* pq, pq_element* out_item){
-    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return false;
+pq_state pq_peek(const pqueue* pq, pq_element* out_item){
+    if(pq == nullptr || pq->count == 0 || out_item == nullptr) return PQ_ERROR_INVALID_ARGUMENT;
     *out_item = pq->elements[0];
-    return true;
+    return PQ_OK;
 }
 
-bool pq_get_count(const pqueue* pq, int* out_result){
-    if(pq == nullptr) return false;
+pq_state pq_get_count(const pqueue* pq, int* out_result){
+    if(pq == nullptr) return PQ_ERROR_INVALID_ARGUMENT;
     *out_result = pq->count;
-    return true;
+    return PQ_OK;
 }
 
-bool pq_get_capacity(const pqueue* pq, int* out_result){
-    if(pq == nullptr) return false;
+pq_state pq_get_capacity(const pqueue* pq, int* out_result){
+    if(pq == nullptr) return PQ_ERROR_INVALID_ARGUMENT;
     *out_result = pq->capacity;
-    return true;
+    return PQ_OK;
 }
 
-bool pq_clear(pqueue* pq){
-    if(pq == nullptr) return false;
+pq_state pq_clear(pqueue* pq){
+    if(pq == nullptr) return PQ_ERROR_INVALID_ARGUMENT;
     pq->count=0;
-    return true;
+    return PQ_OK;
 }

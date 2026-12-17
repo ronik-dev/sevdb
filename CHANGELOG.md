@@ -5,6 +5,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- updated priority queue to return more exaustive internal status for unsuccessfull operations.
 - adopted `nullptr` for better pointer type safety.
 
 ## [0.4.1] - 2026-12-01
